@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// BASE_PATH lets the same build target GitHub Pages (/qa-automation-portfolio/)
+// BASE_PATH lets the same build target GitHub Pages (/baibhavsingh/)
 // or a root domain such as Vercel / a custom domain (/).
 const base = process.env.BASE_PATH ?? '/'
 

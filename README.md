@@ -8,7 +8,7 @@ The rest of the page follows the five colours of a prayer-flag string, one per s
 the career story, field stories from real projects, the skills toolkit, working principles,
 and contact.
 
-> Live: https://grootste.github.io/qa-automation-portfolio/ _(after GitHub Pages is enabled; see Deploy below)_
+> Live: https://grootste.github.io/baibhavsingh/ _(after GitHub Pages is enabled; see Deploy below)_
 
 ## Stack
 
