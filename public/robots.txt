@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://grootste.github.io/qa-automation-portfolio/sitemap.xml

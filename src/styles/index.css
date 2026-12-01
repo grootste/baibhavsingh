@@ -1,0 +1,134 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Design tokens — "Golden Hour Mustang"
+   Dusk sky, red-clay cliffs and the five colours of Tibetan prayer flags.
+   ------------------------------------------------------------------ */
+@theme {
+  /* sky & land */
+  --color-night: #140a1c;
+  --color-dusk: #2b1b4a;
+  --color-ember: #ff6b2c;
+  --color-clay: #b4421e;
+  --color-snow: #fff6ea;
+  --color-sand-100: #ffe9cf;
+  --color-sand-200: #ffe2b8;
+  --color-sand-300: #ead9c4;
+  --color-sand-400: #e2c7a6;
+
+  /* text on light grounds */
+  --color-ink: #2a1a12;
+  --color-ink-soft: #4a3628;
+  --color-ink-muted: #5c4636;
+  --color-ink-subtle: #7a5a44;
+
+  /* prayer flags: deep (section grounds, AA with white) + bright (accents) */
+  --color-flag-blue: #1a3fb8;
+  --color-flag-blue-bright: #2f6bff;
+  --color-flag-red: #c42b22;
+  --color-flag-red-bright: #f0433a;
+  --color-flag-green: #0e6b3d;
+  --color-flag-green-bright: #1fb86a;
+  --color-flag-yellow: #ffc531;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 1.5rem;
+  --spacing-13: 3.25rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-night);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    /* clip (not hidden) so the pinned hero's position: sticky keeps working */
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-flag-yellow);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-flag-yellow);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 5vw, 4rem);
+  }
+
+  .section {
+    position: relative;
+    padding-block: clamp(5rem, 10vw, 8rem);
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}

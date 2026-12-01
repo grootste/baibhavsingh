@@ -1,0 +1,9 @@
+{
+  "name": "Baibhav Singh — QA Automation Engineer",
+  "short_name": "Baibhav Singh",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }],
+  "theme_color": "#140a1c",
+  "background_color": "#140a1c",
+  "display": "standalone",
+  "start_url": "."
+}
