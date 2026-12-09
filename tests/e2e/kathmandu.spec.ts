@@ -29,21 +29,24 @@ function collectErrors(page: Page) {
   return errors
 }
 
-/** Waits for a smooth scroll to finish (the position holds for 150 ms), so checks see where it lands. */
-async function settle(page: Page) {
-  await expect
-    .poll(async () => {
-      const before = await page.evaluate(() => window.scrollY)
-      await page.waitForTimeout(150)
-      return before === (await page.evaluate(() => window.scrollY))
-    })
-    .toBe(true)
+/**
+ * In-page links jump at once instead of with the page's smooth scroll. On CI the 3D ride renders
+ * in software, and a smooth scroll can still be running when a test follows the next link, which
+ * then gets lost. Where a link lands is the same either way; "Scroll to ride" keeps the smooth scroll.
+ */
+async function jumpInstantly(page: Page) {
+  await page.addInitScript(() =>
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style')
+      style.textContent = 'html { scroll-behavior: auto !important; }'
+      document.head.append(style)
+    }),
+  )
 }
 
-/** The section heading a link should land on, checked in the viewport once the scroll ends. */
+/** The section heading a link should land on, checked in the viewport. */
 async function expectSection(page: Page, id: string, heading: string, path = PAGE) {
   await expect(page).toHaveURL(new RegExp(`${path}#${id}$`))
-  await settle(page)
   const h2 = page.locator(`section#${id}`).getByRole('heading', { level: 2 })
   await expect(h2).toHaveText(heading)
   await expect(h2).toBeInViewport()
@@ -52,7 +55,6 @@ async function expectSection(page: Page, id: string, heading: string, path = PAG
 /** The Mustang ride's headline (the home page's h1), in view. */
 async function expectMustangRide(page: Page) {
   await expect(page).toHaveURL(new RegExp(`${PAGE}#top$`))
-  await settle(page)
   const h1 = page.locator('#top').getByRole('heading', { level: 1 })
   await expect(h1).toContainText('Driven by Curiosity.')
   await expect(h1).toBeInViewport()
@@ -95,6 +97,7 @@ test.describe('kathmandu ride', () => {
   })
 
   test('each stop scrolls to its section of the old page', async ({ page }) => {
+    await jumpInstantly(page)
     for (const stop of SECTIONS) {
       await page.goto(`${PAGE}#route`)
       await expect(page.locator('#route h2')).toBeInViewport()
@@ -105,12 +108,14 @@ test.describe('kathmandu ride', () => {
   })
 
   test('the first stop starts the Mustang ride', async ({ page }) => {
+    await jumpInstantly(page)
     await page.goto(`${PAGE}#route`)
     await page.locator('#route').getByRole('link', { name: 'Start the full ride' }).click()
     await expectMustangRide(page)
   })
 
   test('after page 2 the road goes on into the old page, in order', async ({ page }) => {
+    await jumpInstantly(page)
     await page.goto(PAGE)
     const order = ['start', 'route', 'top', ...SECTIONS.map((s) => s.id)]
     const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY), order)
@@ -141,6 +146,7 @@ test.describe('kathmandu ride', () => {
   })
 
   test('navigation reaches the old page sections', async ({ page, isMobile }) => {
+    await jumpInstantly(page)
     await page.goto(PAGE)
     if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click()
     const nav = isMobile ? page.locator('#k-menu') : page.getByRole('navigation', { name: 'Primary' })
