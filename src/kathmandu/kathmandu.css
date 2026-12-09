@@ -1,0 +1,926 @@
+/*
+ * Kathmandu ride pages (/kathmandu/). Tokens and sizes come from design
+ * boards 01 (hero), 02 (route) and 06 (phone). Plain CSS with k- classes.
+ *
+ * The old page (the home page's own components, styled by its Tailwind sheet)
+ * follows page 2 in the same document, so both sheets load here. Two rules
+ * keep them apart: nothing in this file styles an element outside the k-
+ * parts, and the k- parts opt out of Tailwind's base layer (see "Scope").
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/teko/wght.css';
+@import '@fontsource/rajdhani/latin-500.css';
+@import '@fontsource/rajdhani/latin-600.css';
+@import '@fontsource/rajdhani/latin-700.css';
+
+:root {
+  --k-night: #120c1f;
+  --k-dusk: #1b1233;
+  --k-card: #1b1430;
+  --k-line: #2e2546;
+  --k-marigold: #f2b33d;
+  --k-tile: #f2a516;
+  --k-cream: #fff7ea;
+  --k-sand: #e7dccb;
+  --k-gold: #ffd58a;
+  --k-mauve: #b9adc9;
+  --k-display: 'Teko Variable', Teko, sans-serif;
+  --k-label: Rajdhani, sans-serif;
+  --k-text: 'Inter Variable', Inter, system-ui, sans-serif;
+  --k-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------- scope */
+
+/* The k- parts are .k-skip, .k-nav, .k-hero, .k-route and .k-foot. Inside them,
+   back to browser defaults: unlayered, this beats every Tailwind layer
+   (preflight, heading fonts, text-wrap), and at zero specificity it loses to
+   every k- rule below. SVG is left out: reverting would wipe its presentation
+   attributes (fill, stroke, width). */
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot),
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) :where(:not(svg, svg *)) {
+  all: revert;
+}
+
+/* What html gave the k- parts when they had the page to themselves. */
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) {
+  color: var(--k-cream);
+  font-family: var(--k-text);
+  line-height: normal;
+}
+
+/* Preflight makes every svg a block; the k- art and icons were laid out inline. */
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) svg {
+  display: inline;
+  vertical-align: baseline;
+}
+
+/* Same as the home page's sheet; after the revert above, so it holds in the k- parts too. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) ::selection {
+  background: var(--k-marigold);
+  color: var(--k-dusk);
+}
+
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot):focus-visible,
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) :focus-visible {
+  outline: 3px solid var(--k-marigold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) a {
+  color: var(--k-gold);
+}
+
+:where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) a:hover {
+  color: #fff1d6;
+}
+
+.k-skip {
+  position: fixed;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--k-marigold);
+  color: var(--k-dusk);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.k-skip:focus {
+  top: 16px;
+}
+
+/* ---------------------------------------------------------------- nav */
+
+.k-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+/* One top bar at a time (KathmanduPage): this one over pages 1 and 2, the old
+   page's own navbar, untouched, from the Mustang ride on. */
+.k-nav.is-away,
+.k-oldbar:not(.is-on) > header {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.k-oldbar > header {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+/* Three columns keep the links centred whatever the side groups hold.
+   The solid state lives on the bar, not the header: a backdrop-filter on the
+   header would trap the fixed phone menu inside it. */
+.k-nav__bar {
+  height: 84px;
+  padding: 0 48px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.4s;
+}
+
+.k-nav.is-solid .k-nav__bar {
+  background: rgb(18 12 31 / 0.92);
+  box-shadow: 0 10px 30px -20px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(16px);
+}
+
+.k-brand {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  color: var(--k-cream);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.k-brand:hover {
+  color: #fff;
+}
+
+.k-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  padding-top: 4px;
+  background: var(--k-tile);
+  color: var(--k-dusk);
+  font: 600 26px/1 var(--k-display);
+}
+
+.k-links {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-links a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #fff3e0;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.k-links a:hover {
+  background: rgb(255 247 234 / 0.1);
+  color: #fff;
+}
+
+.k-nav__end {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.k-resume {
+  height: 44px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgb(255 241 214 / 0.5);
+  border-radius: 999px;
+  color: var(--k-cream);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.k-resume:hover {
+  background: var(--k-cream);
+  color: var(--k-dusk);
+}
+
+.k-menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgb(255 241 214 / 0.3);
+  border-radius: 50%;
+  background: rgb(18 12 31 / 0.5);
+  color: var(--k-cream);
+  cursor: pointer;
+}
+
+.k-menu {
+  position: fixed;
+  inset: 60px 0 0;
+  overflow-y: auto;
+  padding: 16px 20px 32px;
+  background: rgb(18 12 31 / 0.97);
+  backdrop-filter: blur(16px);
+}
+
+.k-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-menu li a {
+  display: block;
+  padding: 14px 0;
+  border-bottom: 1px solid rgb(255 247 234 / 0.1);
+  color: var(--k-cream);
+  text-decoration: none;
+  font: 600 34px/1.1 var(--k-display);
+}
+
+.k-menu__resume {
+  margin-top: 28px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: var(--k-marigold);
+  color: var(--k-dusk);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.k-menu__resume:hover {
+  color: var(--k-dusk);
+}
+
+@media (max-width: 1023px) {
+  .k-nav__bar {
+    height: 60px;
+    padding: 0 16px;
+  }
+
+  .k-links,
+  .k-resume {
+    display: none;
+  }
+
+  .k-menu-btn {
+    display: grid;
+  }
+
+  .k-tile {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    padding-top: 3px;
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 479px) {
+  .k-brand__name {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------- page 1: hero */
+
+.k-hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+}
+
+/* extra scroll distance for the ride while the scene stays pinned */
+.k-hero.is-riding {
+  height: 175vh;
+  height: 175svh;
+}
+
+.k-hero__view {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.k-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+/* The art is scenery: clicks pass through every layer to the board's link. */
+.k-layer,
+.k-bike {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.k-art {
+  position: absolute;
+  top: 0;
+  display: block;
+  overflow: visible;
+}
+
+.k-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.k-backdrop {
+  position: absolute;
+  inset: -48px;
+  pointer-events: none;
+  filter: blur(24px) brightness(0.8);
+}
+
+.k-vignette {
+  position: absolute;
+  pointer-events: none;
+  background: radial-gradient(ellipse 80% 80% at 50% 55%, rgb(18 12 31 / 0) 60%, rgb(18 12 31 / 0.5));
+}
+
+.k-stage--phone .k-vignette {
+  background: radial-gradient(ellipse 80% 80% at 50% 55%, rgb(18 12 31 / 0) 60%, rgb(18 12 31 / 0.45));
+}
+
+/* rooftop board */
+
+.k-board {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: auto;
+  border: 3px solid #2f2a33;
+  background: linear-gradient(115deg, #241a45 0%, #1d1538 55%);
+  transform-origin: right center;
+}
+
+.k-board--desktop {
+  left: 876px;
+  top: 100px;
+  width: 520px;
+  height: 280px;
+  transform: perspective(1200px) rotateY(-24deg);
+  box-shadow: 0 16px 36px rgb(10 6 18 / 0.35);
+}
+
+.k-board--phone {
+  left: 68px;
+  top: 92px;
+  width: 300px;
+  height: 158px;
+  border-width: 2px;
+  transform: perspective(900px) rotateY(-18deg);
+}
+
+.k-board__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 26px 0;
+}
+
+.k-board p {
+  margin: 0;
+}
+
+.k-board__eyebrow {
+  color: var(--k-marigold);
+  font: 600 13px var(--k-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.k-board h1 {
+  margin: 0;
+  color: var(--k-cream);
+  font: 600 72px/0.86 var(--k-display);
+  text-transform: uppercase;
+}
+
+.k-board .k-board__slogan {
+  margin-top: 2px;
+  color: var(--k-gold);
+  font: 500 27px/1 var(--k-display);
+}
+
+.k-board .k-board__line {
+  margin-top: 2px;
+  color: #e9dfcf;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.k-board__strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--k-marigold);
+  color: var(--k-dusk);
+  font: 700 14px var(--k-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.k-board__strip a {
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.k-board__strip a:hover {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.k-board__strip a:focus-visible {
+  outline-color: var(--k-dusk);
+}
+
+.k-board--phone .k-board__copy {
+  gap: 2px;
+  padding: 11px 14px 0;
+}
+
+.k-board--phone .k-board__eyebrow,
+.k-board--phone .k-board__line {
+  font-size: 9px;
+}
+
+.k-board--phone h1 {
+  font-size: 42px;
+}
+
+.k-board--phone .k-board__slogan {
+  font-size: 16px;
+}
+
+.k-board--phone .k-board__strip {
+  height: 24px;
+  padding: 0 12px;
+  font-size: 9px;
+}
+
+/* round dash */
+
+.k-dash {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 2px solid rgb(255 213 138 / 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgb(40 30 60 / 0.92), rgb(12 8 20 / 0.92));
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+  color: var(--k-cream);
+  font-family: var(--k-label);
+  animation: k-boot 0.7s var(--k-ease) 0.1s backwards;
+}
+
+.k-dash--desktop {
+  left: 1204px;
+  top: 676px;
+  width: 196px;
+  height: 196px;
+}
+
+.k-dash--phone {
+  left: 264px;
+  top: 606px;
+  width: 112px;
+  height: 112px;
+  background: radial-gradient(circle at 50% 40%, rgb(40 30 60 / 0.94), rgb(12 8 20 / 0.94));
+  box-shadow: none;
+}
+
+.k-dash__ring {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+}
+
+.k-dash__arc {
+  animation: k-sweep 1.5s var(--k-ease) 0.3s backwards;
+}
+
+.k-dash__route {
+  color: var(--k-sand);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.k-dash__odo {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.k-dash__odo small {
+  margin-left: 3px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.k-dash__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.k-dash__gear {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--k-marigold);
+  color: var(--k-dusk);
+  font-size: 18px;
+}
+
+.k-dash--phone .k-dash__odo {
+  font-size: 26px;
+}
+
+.k-dash--phone .k-dash__odo small {
+  margin-left: 2px;
+  font-size: 11px;
+}
+
+.k-dash--phone .k-dash__row {
+  gap: 5px;
+  font-size: 10px;
+}
+
+.k-dash--phone .k-dash__gear {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.k-hint {
+  position: absolute;
+  left: 958px;
+  top: 808px;
+  height: 44px;
+  margin: 0;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgb(255 241 214 / 0.25);
+  border-radius: 999px;
+  background: rgb(18 12 31 / 0.6);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* one-shot intro motion, all of it over within five seconds */
+
+@keyframes k-boot {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes k-sweep {
+  0% {
+    stroke-dasharray: 0 540;
+  }
+  55% {
+    stroke-dasharray: 540 0;
+  }
+  100% {
+    stroke-dasharray: 22 540;
+  }
+}
+
+@keyframes k-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(1.4deg);
+  }
+  75% {
+    transform: rotate(-1.4deg);
+  }
+}
+
+@keyframes k-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-1px);
+  }
+  50% {
+    transform: translateY(0.6px);
+  }
+  75% {
+    transform: translateY(-0.4px);
+  }
+}
+
+.k-flags {
+  transform-box: view-box;
+  animation: k-sway 2.2s ease-in-out 0.4s 2;
+}
+
+.k-flags--desktop {
+  transform-origin: 455px 360px;
+}
+
+.k-flags--phone {
+  transform-origin: 145px 382px;
+}
+
+.k-bike {
+  animation: k-idle 0.3s linear 0.6s 5;
+}
+
+/* --------------------------------------------------------- page 2: route */
+
+.k-route {
+  padding: 96px 48px 72px;
+  background: var(--k-night);
+  /* The home sheet's scroll-padding-top (4.5rem, for its navbar) would stop the
+     jump to page 2 short; the solid Kathmandu bar sits over the top padding. */
+  scroll-margin-top: -4.5rem;
+}
+
+.k-route__inner {
+  max-width: 1344px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.k-route__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+
+.k-eyebrow {
+  margin: 0 0 8px;
+  color: var(--k-marigold);
+  font: 600 13px var(--k-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.k-route h2 {
+  margin: 0;
+  font: 600 64px/0.9 var(--k-display);
+}
+
+.k-route__lead {
+  max-width: 470px;
+  margin: 0;
+  color: var(--k-sand);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.k-route__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.k-map {
+  width: 620px;
+  flex-shrink: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.k-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.k-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--k-sand);
+  font-size: 12px;
+}
+
+.k-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.k-legend__key {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.k-legend__key.is-round {
+  border-radius: 50%;
+}
+
+.k-stops {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.k-stop {
+  display: flex;
+  gap: 18px;
+  padding: 16px 20px;
+  border: 1px solid var(--k-line);
+  border-radius: 14px;
+  background: var(--k-card);
+}
+
+.k-stop.is-main {
+  border-color: var(--k-marigold);
+}
+
+.k-stop__n {
+  width: 66px;
+  flex-shrink: 0;
+  font: 600 44px/0.9 var(--k-display);
+}
+
+.k-stop__body {
+  min-width: 0;
+}
+
+.k-stop h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.k-stop h3 span {
+  color: var(--k-gold);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.k-stop p {
+  margin: 4px 0 8px;
+  color: var(--k-sand);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.k-stop a {
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.k-stop a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+  .k-route__body {
+    flex-direction: column;
+  }
+
+  .k-map {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .k-stops {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .k-route {
+    padding: 72px 16px 56px;
+  }
+
+  .k-route h2 {
+    font-size: 46px;
+  }
+
+  .k-stop {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .k-stop__n {
+    width: 44px;
+    font-size: 34px;
+  }
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.k-foot {
+  padding: 28px 48px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  border-top: 1px solid rgb(255 241 214 / 0.14);
+  background: var(--k-night);
+  color: var(--k-mauve);
+  font-size: 13px;
+}
+
+.k-foot p {
+  margin: 0;
+}
+
+.k-foot a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .k-foot {
+    padding: 24px 16px 32px;
+  }
+}
+
+/* Reduced motion: the home sheet already turns smooth scrolling off; this stills the k- parts. */
+@media (prefers-reduced-motion: reduce) {
+  :where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot),
+  :where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) *,
+  :where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) *::before,
+  :where(.k-skip, .k-nav, .k-hero, .k-route, .k-foot) *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
